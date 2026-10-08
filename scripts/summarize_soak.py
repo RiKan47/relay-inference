@@ -75,6 +75,7 @@ def summarize(directory):
         aggregate['ratio'] = aggregate['successful'] / aggregate['attempted'] if aggregate['attempted'] else None
     return {'source_commit': report['source_commit'], 'running_release': report['running_release'],
             'finished': report['finished'], 'elapsed_seconds': report['elapsed_seconds'],
+            'provisional': not report['finished'],
             'accepted_jobs': report['accepted_jobs'], 'reconciled_jobs': report['reconciled_jobs'],
             'database_audit': report['database_audit'], 'correctness_errors': report['correctness_errors'],
             'availability_groups': dict(availability), 'phases': phases, 'faults': report['faults'],

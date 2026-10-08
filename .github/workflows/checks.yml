@@ -65,6 +65,9 @@ jobs:
             artifacts/invoice-demo.json
             artifacts/deployment-smoke.json
             artifacts/soak-ci/report.json
+            artifacts/soak-ci/source-audit.json
+            artifacts/events-ci/report.json
+            artifacts/soak-summary.json
           if-no-files-found: ignore
       - run: docker compose logs --no-color --tail 100
         if: failure()

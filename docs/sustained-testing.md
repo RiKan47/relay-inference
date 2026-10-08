@@ -76,6 +76,8 @@ fault-free mixed-load check in addition to the existing recovery tests.
   After completion, `scripts/audit_sources.py --run artifacts/soak-three-hours`
   with the same environment/project/release arguments independently compares each
   submission's exact text/PDF fixture with the hashes and stored source bytes.
+  It also summarizes recorded extraction wall time by submission phase and input
+  format; this excludes API submission, queue waiting and client polling.
 * **Resources:** container CPU/memory/I/O, host load, disk space and authenticated
   queue/counter metrics. A disk guard stops the run below 3 GiB free.
 
@@ -90,6 +92,8 @@ JSON summary with per-phase counts/latencies, fault-phase versus other availabil
 sampled container resources and queue/disk observations. Fault grouping includes
 the entire planned fault phase; it is not the exact outage interval. Resource
 maxima are sampled values, and replica samples are pooled by service.
+Live summaries are provisional: periodic report counters and the growing ledger
+can represent different checkpoints. Use the finalized report for comparisons.
 
 For a resource/queue chart, install the optional
 `scripts/requirements-analysis.txt` in a virtual environment and run
