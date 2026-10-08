@@ -9,3 +9,21 @@ The control plane is written in Go. Python workers run local models. PostgreSQL 
 The implementation is being built in reviewable phases. See [the roadmap](docs/roadmap.md) for acceptance criteria and [architecture decisions](docs/decisions/001-durable-jobs.md) for the initial design.
 
 A job may execute more than once after a failure. A lease token fences obsolete workers from committing a result. This distinction is central to the system: durable result publication does not imply exactly-once computation.
+
+## Run the control plane
+
+```bash
+cp .env.example .env
+docker compose up -d --wait postgres
+DATABASE_URL='postgres://relay:relay-local@localhost:55432/relay?sslmode=disable' \
+TENANT_TOKENS='{"demo":"relay-demo-local-token","other":"relay-other-local-token"}' \
+WORKER_TOKEN='relay-worker-local-token' go run ./cmd/relay
+```
+
+The Go integration suite uses a dedicated test schema per test against a real database:
+
+```bash
+TEST_DATABASE_URL='postgres://relay:relay-local@localhost:55432/relay?sslmode=disable' go test -race -count=1 ./...
+```
+
+See the [API contract](docs/api.md) and [event cursor decision](docs/decisions/002-event-cursors.md).
