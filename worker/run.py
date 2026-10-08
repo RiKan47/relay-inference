@@ -13,6 +13,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from models import Deterministic, MiniLM
+from invoices import InvoiceEngine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -97,9 +98,9 @@ def main():
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, lambda *_: stopped.set())
     kind = os.getenv("MODEL", "minilm")
-    if kind not in ("minilm", "deterministic"):
-        raise SystemExit("MODEL must be minilm or deterministic")
-    engine = MiniLM() if kind == "minilm" else Deterministic()
+    if kind not in ("minilm", "deterministic", "invoice-rules-v1"):
+        raise SystemExit("unsupported MODEL")
+    engine = {"minilm": MiniLM, "deterministic": Deterministic, "invoice-rules-v1": InvoiceEngine}[kind]()
     client = Client(os.getenv("RELAY_URL", "http://localhost:8080"), os.environ["WORKER_TOKEN"])
     worker = os.getenv("WORKER_ID", socket.gethostname())
     concurrency = int(os.getenv("WORKER_CONCURRENCY", "2"))

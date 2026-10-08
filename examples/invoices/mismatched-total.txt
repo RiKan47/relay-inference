@@ -1,0 +1,7 @@
+Vendor: Cedar Tools
+Invoice: CT-203
+Date: 2026-10-08
+Currency: USD
+Subtotal: 80.00
+Tax: 8.00
+Total: 99.00

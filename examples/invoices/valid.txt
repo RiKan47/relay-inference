@@ -1,0 +1,7 @@
+Vendor: Northwind Labs
+Invoice: NW-1042
+Date: 2026-10-08
+Currency: USD
+Subtotal: 120.00
+Tax: 12.00
+Total: 132.00

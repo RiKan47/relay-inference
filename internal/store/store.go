@@ -27,11 +27,12 @@ type Label struct {
 	Description string `json:"description"`
 }
 type Input struct {
-	Text            string  `json:"text"`
-	Labels          []Label `json:"labels"`
-	Model           string  `json:"model"`
-	DeadlineSeconds int     `json:"deadline_seconds"`
-	MaxAttempts     int     `json:"max_attempts"`
+	Document        *DocumentSource `json:"document,omitempty"`
+	Text            string          `json:"text"`
+	Labels          []Label         `json:"labels"`
+	Model           string          `json:"model"`
+	DeadlineSeconds int             `json:"deadline_seconds"`
+	MaxAttempts     int             `json:"max_attempts"`
 }
 type Job struct {
 	ID         string          `json:"id"`
@@ -153,6 +154,12 @@ func (s *Store) Submit(ctx context.Context, tenant, key string, in Input) (Job, 
 	if e != nil {
 		return Job{}, false, e
 	}
+	if in.Document != nil {
+		_, e = tx.Exec(ctx, "INSERT INTO documents(job_id,tenant_id,filename,source_hash) VALUES($1,$2,$3,$4)", j.ID, tenant, in.Document.Filename, in.Document.SHA256)
+		if e != nil {
+			return Job{}, false, e
+		}
+	}
 	e = tx.Commit(ctx)
 	return j, false, e
 }
@@ -253,6 +260,11 @@ func (s *Store) Finish(ctx context.Context, id, token string, result json.RawMes
 	}
 	if tag.RowsAffected() != 1 {
 		return ErrStale
+	}
+	if failure == "" {
+		if _, e = tx.Exec(ctx, "UPDATE documents SET extraction=$2,status='needs_review' WHERE job_id=$1", id, result); e != nil {
+			return e
+		}
 	}
 	if _, e = tx.Exec(ctx, "UPDATE attempts SET finished_at=clock_timestamp(),outcome=$3 WHERE job_id=$1 AND generation=$2", id, attempt, state); e != nil {
 		return e

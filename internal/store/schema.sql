@@ -17,6 +17,21 @@ CREATE TABLE IF NOT EXISTS jobs (
 CREATE INDEX IF NOT EXISTS jobs_claim_idx ON jobs (model,available_at,created_at) WHERE state='queued';
 CREATE INDEX IF NOT EXISTS jobs_expiry_idx ON jobs (lease_until) WHERE state='running';
 CREATE INDEX IF NOT EXISTS jobs_tenant_idx ON jobs (tenant_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS jobs_tenant_pending_idx ON jobs(tenant_id) WHERE state IN ('queued','running');
+CREATE TABLE IF NOT EXISTS documents (
+ job_id text PRIMARY KEY REFERENCES jobs(id), tenant_id text NOT NULL REFERENCES tenants(id),
+ filename text NOT NULL, source_hash text NOT NULL,
+ status text NOT NULL DEFAULT 'processing' CHECK(status IN ('processing','needs_review','approved','rejected')),
+ extraction jsonb, approved_record jsonb, revision integer NOT NULL DEFAULT 0,
+ created_at timestamptz NOT NULL DEFAULT now(), reviewed_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS documents_tenant_idx ON documents(tenant_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS document_reviews (
+ job_id text NOT NULL REFERENCES documents(job_id), revision integer NOT NULL,
+ decision text NOT NULL CHECK(decision IN ('approved','rejected')),
+ record jsonb, note text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(job_id,revision)
+);
 CREATE TABLE IF NOT EXISTS attempts (
  job_id text NOT NULL REFERENCES jobs(id), generation integer NOT NULL,
  worker_id text NOT NULL, token text NOT NULL, started_at timestamptz NOT NULL DEFAULT now(),
