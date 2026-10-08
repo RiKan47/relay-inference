@@ -26,6 +26,15 @@ type prediction struct {
 }
 
 func validateResult(raw json.RawMessage, in store.Input) error {
+	var fields map[string]json.RawMessage
+	if e := json.Unmarshal(raw, &fields); e != nil {
+		return e
+	}
+	for _, key := range []string{"label", "abstained", "scores", "model_name", "model_revision", "input_truncated", "latency_ms"} {
+		if len(fields[key]) == 0 || string(fields[key]) == "null" {
+			return fmt.Errorf("missing prediction field: %s", key)
+		}
+	}
 	var p prediction
 	d := json.NewDecoder(bytes.NewReader(raw))
 	d.DisallowUnknownFields()

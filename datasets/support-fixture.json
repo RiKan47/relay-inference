@@ -1,0 +1,28 @@
+{
+  "description": "Handwritten synthetic support examples for a reproducible pipeline demo; not a representative production benchmark.",
+  "labels": [
+    {"name": "billing", "description": "Invoice payment refund billing charge"},
+    {"name": "technical", "description": "Application crash connection failure device troubleshooting"},
+    {"name": "account", "description": "Password reset login profile account access"}
+  ],
+  "cases": [
+    {"id":"b1","text":"Please refund the duplicate payment on my invoice.","expected":"billing"},
+    {"id":"b2","text":"I was charged twice for my monthly subscription.","expected":"billing"},
+    {"id":"b3","text":"Where can I download the receipt for the purchase?","expected":"billing"},
+    {"id":"b4","text":"My credit card payment was rejected.","expected":"billing"},
+    {"id":"b5","text":"The invoice total does not match the advertised price.","expected":"billing"},
+    {"id":"t1","text":"The application crashes immediately when I open it.","expected":"technical"},
+    {"id":"t2","text":"The device cannot establish a network connection.","expected":"technical"},
+    {"id":"t3","text":"The screen freezes while exporting a report.","expected":"technical"},
+    {"id":"t4","text":"After installing the update, the app keeps failing.","expected":"technical"},
+    {"id":"t5","text":"Audio playback stops unexpectedly every minute.","expected":"technical"},
+    {"id":"a1","text":"I forgot my password and need to reset it.","expected":"account"},
+    {"id":"a2","text":"How can I change the email address on my profile?","expected":"account"},
+    {"id":"a3","text":"I cannot log in because my account is locked.","expected":"account"},
+    {"id":"a4","text":"I want to delete my user profile and personal data.","expected":"account"},
+    {"id":"a5","text":"The verification code does not let me sign in.","expected":"account"},
+    {"id":"o1","text":"What is the best way to grow tomatoes?","expected":""},
+    {"id":"o2","text":"Tell me the history of medieval architecture.","expected":""},
+    {"id":"o3","text":"The recipe needs flour, eggs and a cup of milk.","expected":""}
+  ]
+}

@@ -12,3 +12,7 @@ Each phase is implemented on a pushed branch and merged into main after its chec
 Completion means repeatable workflows, meaningful failure tests and reviewed operational documentation. Features and throughput targets are not claims until verified. Capacity measurements distinguish control-plane overhead from actual model inference.
 
 Optional later work: GPU workers, autoscaling, object storage, a highly available database deployment, external model providers and load tests on separate machines. These are not part of the initial guarantees.
+
+## Available hardware
+
+Initial deployment uses this two-CPU ARM64 VM. An RTX 5070 laptop is available for a later worker deployment; its OS, VRAM and driver/runtime compatibility are not yet recorded. GPU execution is not part of the current measurements. The first product workflow is document classification with batch quality evaluation; extraction and Q&A remain separate extensions.
