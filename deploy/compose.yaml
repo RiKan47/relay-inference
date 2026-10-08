@@ -1,0 +1,103 @@
+name: relay-deploy
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_DB: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/deploy.py init first}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U relay -d relay"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 1g
+    cpus: 1
+  api:
+    image: relay-api:${RELEASE_TAG:?Release tag required}
+    build: ..
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      DATABASE_URL: postgres://relay:${POSTGRES_PASSWORD}@postgres:5432/relay?sslmode=disable
+      TENANT_TOKENS: ${TENANT_TOKENS:?Tenant tokens required}
+      WORKER_TOKEN: ${WORKER_TOKEN:?Worker token required}
+      TENANT_CAPACITY: ${TENANT_CAPACITY:-100}
+      LEASE_SECONDS: 30
+    ports:
+      - "127.0.0.1:${RELAY_PORT:-18088}:8080"
+    mem_limit: 256m
+    cpus: 1
+    depends_on:
+      postgres:
+        condition: service_healthy
+  invoice-worker:
+    image: relay-invoice-worker:${RELEASE_TAG}
+    build:
+      context: ../worker
+      dockerfile: Dockerfile.invoice
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      MODEL: invoice-rules-v1
+      WORKER_CONCURRENCY: 2
+      PYTHONDONTWRITEBYTECODE: 1
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      api:
+        condition: service_healthy
+  decision-worker:
+    profiles: [decisions]
+    image: relay-decision-worker:${RELEASE_TAG}
+    build:
+      context: ../worker
+      dockerfile: Dockerfile.decision
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN}
+      PYTHONDONTWRITEBYTECODE: 1
+    volumes:
+      - decisions:/home/worker/.cache/huggingface
+    mem_limit: 4g
+    cpus: 1
+    depends_on:
+      api:
+        condition: service_healthy
+  edge:
+    profiles: [tls]
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+volumes:
+  database:
+  decisions:
+  certificates:
+  caddy-config:

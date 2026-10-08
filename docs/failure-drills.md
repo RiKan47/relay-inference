@@ -11,3 +11,15 @@ python3 scripts/fault_drills.py
 The runner records expired-result rejection, expired-heartbeat rejection, stale-generation rejection after takeover, actual worker SIGKILL recovery, live-worker network partition/reconnect fencing, accepted-job/idempotency recovery across API restart, and committed-result preservation after PostgreSQL SIGKILL/WAL recovery. Raw artifacts record the source commit and dirty-worktree flag. Failed assertions stop the drill rather than printing a successful summary.
 
 These drills establish behavior for the local topology. They do not establish availability during a host failure, database failover, cross-region recovery, or arbitrarily long partitions. A model call may outlive a lease; the fence protects publication rather than preempting compute.
+
+Worker readiness has a separate network drill:
+
+```bash
+docker compose --profile test-decisions up -d --build --wait
+python3 scripts/worker_health_drill.py
+```
+
+It disconnects only the development decision-fixture container, waits for its
+API-contact marker to expire and health to become unhealthy, restores its network
+aliases in a `finally` block, then requires healthy status again. It does not
+test model accuracy or replace the stale-publication partition drill above.

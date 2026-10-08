@@ -59,6 +59,10 @@ Open `http://localhost:8088` for the job console. Use the local demo tenant toke
 
 ## Operations and verification
 
+For a persistent installation with generated credentials and an optional HTTPS
+entry point, follow [deployment](docs/deployment.md). The deployment smoke drill
+checks review/export, restart persistence and a full-table backup restore.
+
 The [operations guide](docs/operations.md) covers health, queues, scaling, backup restoration and repeatable k6 runs. The [invoice baseline](docs/benchmarks/invoice-baseline.md) records the measured workload and its limits. Worker partitions and service crashes are covered by [failure drills](docs/failure-drills.md); Go race tests cover competing claims, publication and reviews.
 
 The [architecture walkthrough](docs/architecture.md) diagrams the upload, review,

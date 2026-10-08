@@ -2,6 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements-invoice.txt .
 RUN pip install --no-cache-dir -r requirements-invoice.txt && useradd --uid 10001 --create-home worker
-COPY models.py invoices.py decisions.py run.py ./
+COPY models.py invoices.py decisions.py health.py run.py ./
 USER worker
+HEALTHCHECK --interval=5s --timeout=3s --start-period=30s --retries=3 CMD python health.py
 CMD ["python", "run.py"]

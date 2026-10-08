@@ -40,7 +40,10 @@ def run(url, token, model, other_token):
     assert result['mode'] == 'shadow' and result['source_sha256'] == document['source_sha256'], result
     final = client.call('GET', '/v1/documents/' + document['id'])[1]
     assert final['status'] == 'approved' and final['revision'] == 1 and final['extraction'] == document['extraction'], final
-    print('Shadow decision: durable snapshot, idempotent replay, tenant isolation, independent approval passed')
+    checks = 'durable snapshot, idempotent replay, independent approval'
+    if other_token:
+        checks += ', tenant isolation'
+    print('Shadow decision: ' + checks + ' passed')
     print(result)
 
 
