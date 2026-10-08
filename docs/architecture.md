@@ -30,14 +30,14 @@ sequenceDiagram
   DB-->>API: Commit
   API-->>Client: Accepted document ID
   Worker->>API: Claim invoice-rules-v1
-  API->>DB: Lock queued job; issue lease generation + token
+  API->>DB: Lock queued job, issue lease generation + token
   Worker->>Worker: Extract fields + evidence
   Worker->>API: Finish with current lease token
   API->>DB: Transaction: result + needs_review + event
   Client->>API: Optional request decision
-  API->>DB: Snapshot extraction; enqueue linked shadow job
+  API->>DB: Snapshot extraction, enqueue linked shadow job
   Client->>API: Review with expected document revision
-  API->>DB: Lock document; validate; append review + approved record
+  API->>DB: Lock document, validate, append review + approved record
   Client->>API: Export approved CSV
 ```
 
@@ -56,7 +56,7 @@ sequenceDiagram
   participant New as Worker B
   Old->>DB: Claim generation 1
   Old--xDB: Heartbeats lost
-  DB->>DB: Lease expires; schedule retry
+  DB->>DB: Lease expires, schedule retry
   New->>DB: Claim generation 2
   Old->>DB: Late finish with generation-1 token
   DB-->>Old: 409 stale lease
