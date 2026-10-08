@@ -379,7 +379,7 @@ class Runner:
             FROM documents d JOIN jobs j ON j.id=d.job_id
             WHERE j.idempotency_key LIKE 'document:{self.run_id}-%' ORDER BY d.job_id"""
         raw = self.execute(['exec', '-T', 'postgres', 'psql', '-U', 'relay', '-d', 'relay', '-At', '-F', '\t', '-c', query]).decode()
-        hashes = {hashlib.sha256(base64.b64decode(p['content_base64'])).hexdigest() for p in self.payloads}
+        hashes = [hashlib.sha256(base64.b64decode(p['content_base64'])).hexdigest() for p in self.payloads]
         observed = set()
         retries, maximum_attempt = 0, 0
         for line in raw.splitlines():
@@ -389,6 +389,10 @@ class Runner:
             maximum_attempt = max(maximum_attempt, int(attempt))
             if state != 'succeeded' or status not in ('needs_review', 'approved') or source_hash not in hashes or extracted != '13200':
                 self.stats.issue('audit', 'persisted fixture state/source/record mismatch', identifier)
+            accepted = self.stats.accepted.get(identifier)
+            expected_hash = hashes[int(accepted['pdf'])] if accepted else hashes[0] if identifier == self.canary['id'] else None
+            if expected_hash and source_hash != expected_hash:
+                self.stats.issue('audit', 'persisted source differs from the submitted fixture', identifier)
             if status == 'approved' and (revision != '1' or approved != '13200' or reviews != '1'):
                 self.stats.issue('audit', 'persisted approval or audit mismatch', identifier)
         expected = set(self.stats.accepted) | {self.canary['id']}

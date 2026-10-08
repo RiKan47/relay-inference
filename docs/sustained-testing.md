@@ -69,6 +69,9 @@ fault-free mixed-load check in addition to the existing recovery tests.
   and audit counts are reconciled against persisted SQL records at the end.
   Requests without confirmed responses and additional persisted invoices are
   reported separately; neither is silently declared lost or successful.
+  After completion, `scripts/audit_sources.py --run artifacts/soak-three-hours`
+  with the same environment/project/release arguments independently compares each
+  submission's exact text/PDF fixture with the hashes and stored source bytes.
 * **Resources:** container CPU/memory/I/O, host load, disk space and authenticated
   queue/counter metrics. A disk guard stops the run below 3 GiB free.
 
