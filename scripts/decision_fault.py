@@ -25,6 +25,8 @@ def main():
         parser.error('Use an isolated *-smoke project and a new output file')
     config = read_config(args.env_file)
     validate(config)
+    source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip())
     client = Client('http://127.0.0.1:' + config['RELAY_PORT'], next(iter(json.loads(config['TENANT_TOKENS']).values())))
     env = dict(os.environ, RELEASE_TAG=args.release)
     for key in config:
@@ -99,7 +101,7 @@ os.kill(matches[0], signal.SIGKILL)
         assert current['result']['source_sha256'] == doc['source_sha256'] and current['result']['mode'] == 'shadow', current
         query = f"SELECT generation,outcome FROM attempts WHERE job_id='{job['id']}' ORDER BY generation"
         attempts = execute(['exec', '-T', 'postgres', 'psql', '-U', 'relay', '-d', 'relay', '-At', '-F', '\t', '-c', query]).decode().splitlines()
-        result = {'passed': True, 'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        result = {'passed': True, 'source_commit': source, 'dirty_worktree': dirty,
                   'running_release': args.release, 'killed_utc': killed_utc,
                   'completion_after_kill_seconds': round(time.monotonic() - started, 3),
                   'first_attempt': first_attempt, 'final_attempt': current['attempt'], 'attempt_outcomes': attempts,
