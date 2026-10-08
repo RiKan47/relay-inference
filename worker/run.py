@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from models import Deterministic, MiniLM
 from invoices import InvoiceEngine
 from decisions import DecisionFixture, LayaDecision
+from health import contacted
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -33,8 +34,10 @@ class Client:
         try:
             with urllib.request.urlopen(request, timeout=5) as response:
                 raw = response.read()
+                contacted(response.status)
                 return response.status, json.loads(raw) if raw else None
         except urllib.error.HTTPError as error:
+            contacted(error.code)
             return error.code, None
 
 

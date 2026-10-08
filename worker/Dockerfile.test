@@ -1,7 +1,8 @@
 FROM python:3.12-slim
 WORKDIR /app
 RUN useradd -m -u 10001 worker
-COPY models.py invoices.py decisions.py run.py ./
+COPY models.py invoices.py decisions.py health.py run.py ./
 USER worker
+HEALTHCHECK --interval=5s --timeout=3s --start-period=30s --retries=3 CMD python health.py
 ENV MODEL=deterministic
 ENTRYPOINT ["python", "run.py"]

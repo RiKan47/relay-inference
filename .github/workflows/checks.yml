@@ -37,6 +37,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r worker/requirements-invoice.txt
       - run: python -m unittest discover -s worker -v
+      - run: python -m unittest discover -s scripts -p 'test_*.py' -v
   product-smoke:
     runs-on: ubuntu-latest
     steps:
@@ -49,13 +50,20 @@ jobs:
       - run: python scripts/invoice_demo.py
       - run: python scripts/decision_demo.py
       - run: python integrations/mcp/smoke.py
+      - run: python scripts/deploy.py init --env-file /tmp/relay-deploy.env --port 18089
+      - run: python scripts/deploy.py up --env-file /tmp/relay-deploy.env --project relay-ci-smoke
+      - run: python scripts/deployment_smoke.py --env-file /tmp/relay-deploy.env --project relay-ci-smoke --release "$(git rev-parse --short=12 HEAD)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: invoice-demo
-          path: artifacts/invoice-demo.json
+          path: |
+            artifacts/invoice-demo.json
+            artifacts/deployment-smoke.json
           if-no-files-found: ignore
       - run: docker compose logs --no-color --tail 100
         if: failure()
       - run: docker compose down -v
+        if: always()
+      - run: python scripts/deploy.py down --env-file /tmp/relay-deploy.env --project relay-ci-smoke
         if: always()

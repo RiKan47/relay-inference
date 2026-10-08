@@ -1,0 +1,5 @@
+{$RELAY_DOMAIN} {
+	@private path /internal/* /metrics
+	respond @private 404
+	reverse_proxy api:8080
+}
