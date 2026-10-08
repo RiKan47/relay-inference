@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "source_commit": "f82f71c4fdbacb3d2dfafbaa8352274013f4569c",
+  "dirty_worktree": false,
+  "running_release": "b42fa10009db",
+  "killed_utc": "2026-10-08T06:18:28.444482+00:00",
+  "completion_after_kill_seconds": 46.176,
+  "first_attempt": 1,
+  "final_attempt": 2,
+  "attempt_outcomes": [
+    "1\tworker lease expired",
+    "2\tsucceeded"
+  ],
+  "restart_count_before": 0,
+  "restart_count_after": 1,
+  "inference_latency_ms": 15248.32,
+  "injection": "SIGKILL application process inside the container; automatic restart policy",
+  "checks": [
+    "actual CPU model process SIGKILL",
+    "expired lease retry",
+    "same-key replay",
+    "approved record and immutable extraction unchanged",
+    "result source provenance"
+  ],
+  "scope": "Single-host cached-checkpoint recovery; this does not establish model accuracy, peak throughput or host-loss availability."
+}

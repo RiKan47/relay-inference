@@ -16,6 +16,8 @@ flowchart LR
   Decision --> Cache[Checkpoint cache volume]
 ```
 
+[Open the static diagram](diagrams/deployment-0.svg).
+
 ## First installation
 
 Use a committed checkout and Docker Compose v2. The base inbox needs about 2 CPU

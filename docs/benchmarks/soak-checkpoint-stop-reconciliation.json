@@ -1,0 +1,22 @@
+{
+  "termination_reason": "user_requested_stop",
+  "planned_run_completed": false,
+  "elapsed_seconds": 5920.211,
+  "accepted_jobs": 20301,
+  "persisted_invoices_including_canary": 20302,
+  "confirmed_missing": 0,
+  "state_or_record_mismatches": [],
+  "initial_shutdown_errors_preserved": [
+    {
+      "phase": "drain",
+      "reason": "accepted job unresolved at end",
+      "id": "5f536f070a7de73b71bc0e08b873778f"
+    },
+    {
+      "phase": "audit",
+      "reason": "persisted fixture state/source/record mismatch",
+      "id": "5f536f070a7de73b71bc0e08b873778f"
+    }
+  ],
+  "scope": "Independent post-stop SQL check; original report remains unchanged."
+}
