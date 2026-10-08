@@ -27,3 +27,17 @@ TEST_DATABASE_URL='postgres://relay:relay-local@localhost:55432/relay?sslmode=di
 ```
 
 See the [API contract](docs/api.md) and [event cursor decision](docs/decisions/002-event-cursors.md).
+
+## End-to-end demo
+
+```bash
+docker compose up -d --build --wait
+python3 scripts/demo.py
+# Scale execution separately from admission.
+docker compose up -d --scale worker=3 worker
+# Enable actual local inference.
+docker compose --profile ml up -d --build --wait model-worker
+python3 scripts/demo.py --model minilm
+```
+
+The default workers use a deterministic fixture engine. Actual model execution is opt-in because its first setup downloads CPU PyTorch and a pinned checkpoint. See [worker behavior](worker/README.md).

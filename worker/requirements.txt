@@ -1,0 +1,6 @@
+# Initial CPU environment, matching the tested local research runtime.
+# Only safetensors checkpoints are loaded; model code is not remotely executed.
+torch==2.6.0
+transformers==4.44.2
+numpy==1.26.4
+safetensors>=0.4.5,<1

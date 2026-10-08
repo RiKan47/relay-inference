@@ -14,5 +14,43 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://relay:relay-local@postgres:5432/relay?sslmode=disable
+      TENANT_TOKENS: '${TENANT_TOKENS:-{"demo":"relay-demo-local-token","other":"relay-other-local-token"}}'
+      WORKER_TOKEN: ${WORKER_TOKEN:-relay-worker-local-token}
+      LEASE_SECONDS: ${LEASE_SECONDS:-10}
+      TENANT_CAPACITY: ${TENANT_CAPACITY:-100}
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  worker:
+    build:
+      context: worker
+      dockerfile: Dockerfile.test
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN:-relay-worker-local-token}
+      MODEL: deterministic
+      WORKER_CONCURRENCY: 2
+    depends_on:
+      api:
+        condition: service_healthy
+  model-worker:
+    profiles: [ml]
+    build: worker
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN:-relay-worker-local-token}
+      MODEL: minilm
+    volumes:
+      - relay-models:/home/worker/.cache/huggingface
+    depends_on:
+      api:
+        condition: service_healthy
 volumes:
   relay-postgres:
+  relay-models:

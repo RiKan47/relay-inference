@@ -305,6 +305,17 @@ func (a *API) finish(w http.ResponseWriter, r *http.Request) {
 		write(w, 400, map[string]string{"error": "result and error are mutually exclusive"})
 		return
 	}
+	if in.Error == "" {
+		request, e := a.Store.LeaseInput(r.Context(), r.PathValue("id"), in.Token)
+		if e != nil {
+			a.err(w, e)
+			return
+		}
+		if e := validateResult(in.Result, request); e != nil {
+			write(w, 400, map[string]string{"error": e.Error()})
+			return
+		}
+	}
 	if e := a.Store.Finish(r.Context(), r.PathValue("id"), in.Token, in.Result, in.Error); e != nil {
 		a.err(w, e)
 		return
