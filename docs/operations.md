@@ -37,6 +37,11 @@ The volume is persistence, not a backup. A local logical restore drill does not 
 
 ## Load and bounded soak
 
+The [sustained test runner](sustained-testing.md) adds mixed PDF/text phases,
+bounded overload, raw availability probes, worker scaling, optional model traffic
+and injected failures with a final full-run integrity audit. Use its dedicated
+deployment rather than combining the idle demo fault runner with k6 traffic.
+
 With k6 installed:
 
 ```bash

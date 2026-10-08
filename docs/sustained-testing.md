@@ -1,0 +1,84 @@
+# Sustained load and recovery testing
+
+`scripts/soak.py` runs repeatable invoice traffic against an isolated deployment.
+It checks confirmed acceptance, same-key replay, extraction totals, sampled
+review/export, persistent canary reads and a final database audit of every
+invoice in the run. Raw events, periodic resource samples and reports stay in
+ignored `artifacts/`. Credentials are never part of those reports.
+
+## Start a dedicated stack
+
+```bash
+python3 scripts/deploy.py init --env-file deploy/.env-load --port 18090
+# Optionally lower TENANT_CAPACITY in that restricted file to exercise admission.
+python3 scripts/deploy.py up --env-file deploy/.env-load --project relay-load-smoke --decisions
+python3 scripts/soak.py --env-file deploy/.env-load --project relay-load-smoke \
+  --release "$(git rev-parse --short=12 HEAD)" --seconds 10800 \
+  --models --faults --scaling --output artifacts/soak-three-hours
+```
+
+Add `--sudo` where needed. Use an existing running image tag for `--release` if
+the harness checkout is newer than the application images. The runner verifies
+API/worker tags before starting. Reusing an output directory is rejected.
+Project names must end in `-smoke`; faults affect only that Compose project.
+SIGINT/SIGTERM stop offering work and initiate reconciliation/cleanup.
+
+## Workload cycle
+
+| Phase | Duration | Offered invoices/s | PDF share |
+|---|---:|---:|---:|
+| Steady | 10 min | 1 | 10% |
+| Ramp | 5 min | 5 | 20% |
+| Burst | 5 min | 20 for 20 s, then 0.5 for 40 s | 10% |
+| Overload | 2 min | 50 | 10% |
+| Worker pause | 3 min | 2 | 40% |
+| API restart | 3 min | 3 | 20% |
+| PostgreSQL crash | 3 min | 2 | 20% |
+| PDF-heavy | 5 min | 2 | 80% |
+| Recovery | 5 min | 1 | 10% |
+
+Cycles repeat until the run's drain window. Ten percent of completed invoices
+also go through review/export. `--models` requests an actual local shadow
+decision periodically. `--scaling` alternates one and two invoice workers between
+cycles. The default generator has 64 bounded workflows; generator drops and
+schedule lag are reported separately from API admission rejection.
+
+`--faults` pauses invoice execution for 70 seconds, restarts the API, and crashes
+PostgreSQL with a 15-second outage. The database restart policy is temporarily
+disabled to make that outage intentional, then restored. Fault recovery requires
+three successive fresh readiness responses. That metric measures API readiness;
+invoice completion latency and the final audit check processing recovery.
+
+For a short harness pilot, compress phases with `--phase-scale .02`, set
+`--seconds 180 --drain-seconds 15 --fault-hold 3`, and use a fresh output directory.
+This tests the runner and fault plumbing, not sustained uptime. CI runs a shorter
+fault-free mixed-load check in addition to the existing recovery tests.
+
+## Read the evidence
+
+* **Raw sampled availability:** no retries on liveness/readiness/canary probes.
+  Each failed attempt remains in the denominator. Network failure is status 0;
+  malformed JSON is -1. This is a sampling measurement, not a production SLO.
+* **Time estimate:** sample-and-hold up/down seconds between probe completions,
+  with the maximum sample gap recorded. Outage edges are uncertain by that gap.
+* **Overload:** 429 means bounded rejection. It is reported separately from 5xx,
+  network errors, generator saturation and correctness failures.
+* **Latency:** nearest-rank p50/p95/p99 for HTTP operations, time-to-review and
+  actual decision inference. Retries are counted rather than hidden.
+* **Integrity:** accepted IDs, source fingerprints, totals, approval revisions
+  and audit counts are reconciled against persisted SQL records at the end.
+  Requests without confirmed responses and additional persisted invoices are
+  reported separately; neither is silently declared lost or successful.
+* **Resources:** container CPU/memory/I/O, host load, disk space and authenticated
+  queue/counter metrics. A disk guard stops the run below 3 GiB free.
+
+The generator, database, API and workers share the same host. Results include
+CPU contention and generator limits; they are not an isolated service capacity
+ceiling. Fault-injection phases must be separated from ordinary availability when
+interpreting the report. These synthetic labeled invoices do not measure arbitrary
+invoice extraction quality, OCR, model accuracy, multi-host failover or host-loss HA.
+
+After the run, review the report and logs before merging any correction. Stop the
+test stack with `scripts/deploy.py down` using the same environment/project/profiles;
+it retains data volumes. Do not use volume deletion as benchmark cleanup on an
+existing deployment.
