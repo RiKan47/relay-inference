@@ -102,3 +102,15 @@ cursor against SQL at the end. Sequence gaps are allowed: rolled-back transactio
 and other tenants can consume IDs. This comparison includes earlier jobs in the
 tenant and excludes commits after the final cursor. Keep PostgreSQL available for
 the final audit and stop the stack only after both drivers have finished.
+
+## Kill the actual model process
+
+`scripts/decision_fault.py` accepts the same environment/project/release arguments
+and a new `--output` JSON file. It requires one running decision worker, approves
+a synthetic invoice, waits for its real Laya job to begin, then SIGKILLs that
+container. The deployment restart policy must recover the worker. The drill
+requires a later attempt to succeed, correct same-key replay, matching source
+provenance and unchanged approval/extraction. Attempt outcomes and recovery time
+are recorded. Run during a phase with admission headroom and keep its evidence
+separate from the regular soak's planned faults. Model recovery is not a quality
+or host-loss availability test.
