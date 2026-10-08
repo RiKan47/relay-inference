@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS document_reviews (
  record jsonb, note text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(),
  PRIMARY KEY(job_id,revision)
 );
+CREATE TABLE IF NOT EXISTS document_decisions (
+ document_id text NOT NULL REFERENCES documents(job_id),
+ job_id text PRIMARY KEY REFERENCES jobs(id), tenant_id text NOT NULL REFERENCES tenants(id),
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS document_decisions_document_idx ON document_decisions(document_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS attempts (
  job_id text NOT NULL REFERENCES jobs(id), generation integer NOT NULL,
  worker_id text NOT NULL, token text NOT NULL, started_at timestamptz NOT NULL DEFAULT now(),

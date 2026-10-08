@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from models import Deterministic, MiniLM
 from invoices import InvoiceEngine
+from decisions import DecisionFixture, LayaDecision
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -98,9 +99,9 @@ def main():
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, lambda *_: stopped.set())
     kind = os.getenv("MODEL", "minilm")
-    if kind not in ("minilm", "deterministic", "invoice-rules-v1"):
+    if kind not in ("minilm", "deterministic", "invoice-rules-v1", "decision-fixture", "laya-typed-v1"):
         raise SystemExit("unsupported MODEL")
-    engine = {"minilm": MiniLM, "deterministic": Deterministic, "invoice-rules-v1": InvoiceEngine}[kind]()
+    engine = {"minilm": MiniLM, "deterministic": Deterministic, "invoice-rules-v1": InvoiceEngine, "decision-fixture": DecisionFixture, "laya-typed-v1": LayaDecision}[kind]()
     client = Client(os.getenv("RELAY_URL", "http://localhost:8080"), os.environ["WORKER_TOKEN"])
     worker = os.getenv("WORKER_ID", socket.gethostname())
     concurrency = int(os.getenv("WORKER_CONCURRENCY", "2"))

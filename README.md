@@ -61,4 +61,14 @@ Open `http://localhost:8088` for the job console. Use the local demo tenant toke
 
 The [operations guide](docs/operations.md) covers health, queues, scaling, backup restoration and repeatable k6 runs. The [invoice baseline](docs/benchmarks/invoice-baseline.md) records the measured workload and its limits. Worker partitions and service crashes are covered by [failure drills](docs/failure-drills.md); Go race tests cover competing claims, publication and reviews.
 
-A [typed decision-model experiment](docs/decision-models.md) describes a future triage/evidence-checking layer, with shadow evaluation before any routing change.
+The [architecture walkthrough](docs/architecture.md) diagrams the upload, review,
+decision and worker-recovery paths. An optional [typed decision worker](docs/decision-models.md)
+records review recommendations over immutable extraction snapshots. It never approves invoices.
+
+```bash
+docker compose --profile decisions up -d --build decision-worker
+python3 scripts/decision_demo.py --model laya-typed-v1
+```
+
+First setup downloads CPU dependencies and a pinned checkpoint. Allow 4 GiB for
+the decision container. Model quality is evaluated separately from job durability.

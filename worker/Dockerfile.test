@@ -1,7 +1,7 @@
 FROM python:3.12-slim
 WORKDIR /app
 RUN useradd -m -u 10001 worker
-COPY models.py invoices.py run.py ./
+COPY models.py invoices.py decisions.py run.py ./
 USER worker
 ENV MODEL=deterministic
 ENTRYPOINT ["python", "run.py"]

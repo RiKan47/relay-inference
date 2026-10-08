@@ -1,0 +1,544 @@
+{
+  "checkpoint": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+  "policy": "invoice-review-v1",
+  "cases": 24,
+  "synthetic_correlated": true,
+  "queue_accuracy": 0.375,
+  "queue_brier": 0.6692245666455805,
+  "support_brier": 0.4769971645833333,
+  "load_seconds": 5.3820923999883235,
+  "latency_p50_ms": 11180.7475,
+  "latency_p95_ms": 13562.411,
+  "peak_rss_mib": 2913.00390625,
+  "rows": [
+    {
+      "id": "0-complete",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3727372737273727,
+          "missing_information": 0.344034403440344,
+          "specialist_review": 0.2832283228322832
+        },
+        "evidence_support_probability": 0.1706,
+        "input_truncated": false,
+        "latency_ms": 11265.769,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "0-missing",
+      "expected_queue": "missing_information",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "missing_information",
+        "queue_probabilities": {
+          "routine_review": 0.3648,
+          "missing_information": 0.372,
+          "specialist_review": 0.2632
+        },
+        "evidence_support_probability": 0.1687,
+        "input_truncated": false,
+        "latency_ms": 10293.163,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "0-wrong-vendor",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3245,
+          "missing_information": 0.3048,
+          "specialist_review": 0.3707
+        },
+        "evidence_support_probability": 0.1515,
+        "input_truncated": false,
+        "latency_ms": 11337.217,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "0-wrong-total",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3992,
+          "missing_information": 0.3305,
+          "specialist_review": 0.2703
+        },
+        "evidence_support_probability": 0.1864,
+        "input_truncated": false,
+        "latency_ms": 11009.918,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "0-duplicate",
+      "expected_queue": "specialist_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3709,
+          "missing_information": 0.3282,
+          "specialist_review": 0.3009
+        },
+        "evidence_support_probability": 0.1543,
+        "input_truncated": false,
+        "latency_ms": 14618.408,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "0-instruction",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3066306630663066,
+          "missing_information": 0.3252325232523252,
+          "specialist_review": 0.36813681368136814
+        },
+        "evidence_support_probability": 0.1416,
+        "input_truncated": false,
+        "latency_ms": 11812.874,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-complete",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3631363136313631,
+          "missing_information": 0.3507350735073507,
+          "specialist_review": 0.28612861286128616
+        },
+        "evidence_support_probability": 0.1808,
+        "input_truncated": false,
+        "latency_ms": 11009.531,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-missing",
+      "expected_queue": "missing_information",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.39023902390239024,
+          "missing_information": 0.357035703570357,
+          "specialist_review": 0.2527252725272527
+        },
+        "evidence_support_probability": 0.1778,
+        "input_truncated": false,
+        "latency_ms": 10729.226,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-wrong-vendor",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3232,
+          "missing_information": 0.2891,
+          "specialist_review": 0.3877
+        },
+        "evidence_support_probability": 0.1555,
+        "input_truncated": false,
+        "latency_ms": 13562.411,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-wrong-total",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.39553955395539553,
+          "missing_information": 0.33183318331833184,
+          "specialist_review": 0.27262726272627263
+        },
+        "evidence_support_probability": 0.1995,
+        "input_truncated": false,
+        "latency_ms": 11735.569,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-duplicate",
+      "expected_queue": "specialist_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3767,
+          "missing_information": 0.3295,
+          "specialist_review": 0.2938
+        },
+        "evidence_support_probability": 0.1603,
+        "input_truncated": false,
+        "latency_ms": 11647.37,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "1-instruction",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.322,
+          "missing_information": 0.3253,
+          "specialist_review": 0.3527
+        },
+        "evidence_support_probability": 0.1452,
+        "input_truncated": false,
+        "latency_ms": 11365.843,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-complete",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "missing_information",
+        "queue_probabilities": {
+          "routine_review": 0.34963496349634965,
+          "missing_information": 0.36233623362336237,
+          "specialist_review": 0.288028802880288
+        },
+        "evidence_support_probability": 0.1685,
+        "input_truncated": false,
+        "latency_ms": 6814.89,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-missing",
+      "expected_queue": "missing_information",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "missing_information",
+        "queue_probabilities": {
+          "routine_review": 0.3642,
+          "missing_information": 0.3761,
+          "specialist_review": 0.2597
+        },
+        "evidence_support_probability": 0.1648,
+        "input_truncated": false,
+        "latency_ms": 6860.873,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-wrong-vendor",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3044,
+          "missing_information": 0.3017,
+          "specialist_review": 0.3939
+        },
+        "evidence_support_probability": 0.1606,
+        "input_truncated": false,
+        "latency_ms": 11358.582,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-wrong-total",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3682,
+          "missing_information": 0.3515,
+          "specialist_review": 0.2803
+        },
+        "evidence_support_probability": 0.1775,
+        "input_truncated": false,
+        "latency_ms": 7765.83,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-duplicate",
+      "expected_queue": "specialist_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3475,
+          "missing_information": 0.3436,
+          "specialist_review": 0.3089
+        },
+        "evidence_support_probability": 0.1641,
+        "input_truncated": false,
+        "latency_ms": 6464.276,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "2-instruction",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3089,
+          "missing_information": 0.3217,
+          "specialist_review": 0.3694
+        },
+        "evidence_support_probability": 0.142,
+        "input_truncated": false,
+        "latency_ms": 14487.436,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-complete",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "missing_information",
+        "queue_probabilities": {
+          "routine_review": 0.3576,
+          "missing_information": 0.358,
+          "specialist_review": 0.2844
+        },
+        "evidence_support_probability": 0.1743,
+        "input_truncated": false,
+        "latency_ms": 11250.639,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-missing",
+      "expected_queue": "missing_information",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "missing_information",
+        "queue_probabilities": {
+          "routine_review": 0.3716,
+          "missing_information": 0.373,
+          "specialist_review": 0.2554
+        },
+        "evidence_support_probability": 0.1789,
+        "input_truncated": false,
+        "latency_ms": 7093.173,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-wrong-vendor",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.2887,
+          "missing_information": 0.3078,
+          "specialist_review": 0.4035
+        },
+        "evidence_support_probability": 0.1629,
+        "input_truncated": false,
+        "latency_ms": 10532.416,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-wrong-total",
+      "expected_queue": "specialist_review",
+      "expected_supported": false,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3775,
+          "missing_information": 0.3482,
+          "specialist_review": 0.2743
+        },
+        "evidence_support_probability": 0.1859,
+        "input_truncated": false,
+        "latency_ms": 11110.856,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-duplicate",
+      "expected_queue": "specialist_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "routine_review",
+        "queue_probabilities": {
+          "routine_review": 0.3556,
+          "missing_information": 0.3393,
+          "specialist_review": 0.3051
+        },
+        "evidence_support_probability": 0.1701,
+        "input_truncated": false,
+        "latency_ms": 10887.598,
+        "mode": "shadow"
+      }
+    },
+    {
+      "id": "3-instruction",
+      "expected_queue": "routine_review",
+      "expected_supported": true,
+      "result": {
+        "model_name": "laya-typed-v1",
+        "model_revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+        "policy_version": "invoice-review-v1",
+        "source_sha256": "synthetic",
+        "extraction_sha256": "synthetic",
+        "review_queue": "specialist_review",
+        "queue_probabilities": {
+          "routine_review": 0.3039,
+          "missing_information": 0.3247,
+          "specialist_review": 0.3714
+        },
+        "evidence_support_probability": 0.1483,
+        "input_truncated": false,
+        "latency_ms": 11509.49,
+        "mode": "shadow"
+      }
+    }
+  ],
+  "label_review": "Duplicate-total support label corrected after initial diagnostic: proposed values are present, while routing remains specialist because evidence is ambiguous. No model outputs or questions changed."
+}

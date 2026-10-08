@@ -65,6 +65,35 @@ services:
     depends_on:
       api:
         condition: service_healthy
+  decision-fixture:
+    profiles: [test-decisions]
+    build:
+      context: worker
+      dockerfile: Dockerfile.test
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN:-relay-worker-local-token}
+      MODEL: decision-fixture
+      WORKER_CONCURRENCY: 1
+    depends_on:
+      api:
+        condition: service_healthy
+  decision-worker:
+    profiles: [decisions]
+    build:
+      context: worker
+      dockerfile: Dockerfile.decision
+    environment:
+      RELAY_URL: http://api:8080
+      WORKER_TOKEN: ${WORKER_TOKEN:-relay-worker-local-token}
+    mem_limit: 4g
+    cpus: 1
+    volumes:
+      - relay-decisions:/home/worker/.cache/huggingface
+    depends_on:
+      api:
+        condition: service_healthy
 volumes:
   relay-postgres:
   relay-models:
+  relay-decisions:
