@@ -1,0 +1,265 @@
+{
+  "audit_source_commit": "d701a17c49c86b1a29a7ce91c87201ca10c7cded",
+  "dirty_worktree": false,
+  "soak_source_commit": "6435662015f0c1666ebed8cdeda7a092f6f6ef17",
+  "running_release": "b42fa10009db",
+  "persisted_invoices_including_canary": 20302,
+  "ledger_submissions": 20362,
+  "unconfirmed_submissions_persisted": 0,
+  "errors": [],
+  "extraction_wall_ms_by_submission_phase": {
+    "1_api_restart:pdf": {
+      "count": 95,
+      "p50": 199.735,
+      "p95": 397.33,
+      "p99": 683.048
+    },
+    "1_api_restart:text": {
+      "count": 445,
+      "p50": 0.082,
+      "p95": 0.167,
+      "p99": 0.329
+    },
+    "1_burst:pdf": {
+      "count": 199,
+      "p50": 248.932,
+      "p95": 514.201,
+      "p99": 843.098
+    },
+    "1_burst:text": {
+      "count": 1746,
+      "p50": 0.081,
+      "p95": 0.172,
+      "p99": 0.489
+    },
+    "1_database_crash:pdf": {
+      "count": 64,
+      "p50": 197.691,
+      "p95": 258.597,
+      "p99": 419.921
+    },
+    "1_database_crash:text": {
+      "count": 266,
+      "p50": 0.084,
+      "p95": 0.175,
+      "p99": 0.365
+    },
+    "1_overload:pdf": {
+      "count": 192,
+      "p50": 318.649,
+      "p95": 739.903,
+      "p99": 1058.463
+    },
+    "1_overload:text": {
+      "count": 1698,
+      "p50": 0.082,
+      "p95": 0.202,
+      "p99": 0.646
+    },
+    "1_pdf_heavy:pdf": {
+      "count": 485,
+      "p50": 231.953,
+      "p95": 406.858,
+      "p99": 508.707
+    },
+    "1_pdf_heavy:text": {
+      "count": 115,
+      "p50": 0.083,
+      "p95": 0.146,
+      "p99": 0.261
+    },
+    "1_ramp:pdf": {
+      "count": 316,
+      "p50": 218.118,
+      "p95": 375.441,
+      "p99": 535.858
+    },
+    "1_ramp:text": {
+      "count": 1184,
+      "p50": 0.082,
+      "p95": 0.145,
+      "p99": 0.327
+    },
+    "1_recovery:pdf": {
+      "count": 22,
+      "p50": 190.056,
+      "p95": 260.258,
+      "p99": 294.726
+    },
+    "1_recovery:text": {
+      "count": 278,
+      "p50": 0.084,
+      "p95": 0.15,
+      "p99": 0.348
+    },
+    "1_steady:pdf": {
+      "count": 51,
+      "p50": 187.254,
+      "p95": 277.321,
+      "p99": 393.985
+    },
+    "1_steady:text": {
+      "count": 549,
+      "p50": 0.084,
+      "p95": 0.143,
+      "p99": 0.254
+    },
+    "1_worker_pause:pdf": {
+      "count": 97,
+      "p50": 226.668,
+      "p95": 371.477,
+      "p99": 563.681
+    },
+    "1_worker_pause:text": {
+      "count": 161,
+      "p50": 0.081,
+      "p95": 0.134,
+      "p99": 0.279
+    },
+    "2_api_restart:pdf": {
+      "count": 93,
+      "p50": 192.919,
+      "p95": 327.094,
+      "p99": 349.13
+    },
+    "2_api_restart:text": {
+      "count": 447,
+      "p50": 0.083,
+      "p95": 0.16,
+      "p99": 0.353
+    },
+    "2_burst:pdf": {
+      "count": 197,
+      "p50": 291.371,
+      "p95": 462.226,
+      "p99": 606.546
+    },
+    "2_burst:text": {
+      "count": 1903,
+      "p50": 0.082,
+      "p95": 0.195,
+      "p99": 0.558
+    },
+    "2_database_crash:pdf": {
+      "count": 70,
+      "p50": 194.173,
+      "p95": 245.5,
+      "p99": 357.403
+    },
+    "2_database_crash:text": {
+      "count": 259,
+      "p50": 0.085,
+      "p95": 0.163,
+      "p99": 0.27
+    },
+    "2_overload:pdf": {
+      "count": 344,
+      "p50": 445.739,
+      "p95": 822.652,
+      "p99": 1080.381
+    },
+    "2_overload:text": {
+      "count": 2897,
+      "p50": 0.082,
+      "p95": 0.275,
+      "p99": 0.887
+    },
+    "2_pdf_heavy:pdf": {
+      "count": 487,
+      "p50": 192.51,
+      "p95": 335.945,
+      "p99": 424.487
+    },
+    "2_pdf_heavy:text": {
+      "count": 113,
+      "p50": 0.085,
+      "p95": 0.206,
+      "p99": 0.476
+    },
+    "2_ramp:pdf": {
+      "count": 300,
+      "p50": 221.881,
+      "p95": 403.929,
+      "p99": 469.407
+    },
+    "2_ramp:text": {
+      "count": 1200,
+      "p50": 0.082,
+      "p95": 0.155,
+      "p99": 0.424
+    },
+    "2_recovery:pdf": {
+      "count": 35,
+      "p50": 194.999,
+      "p95": 289.988,
+      "p99": 377.634
+    },
+    "2_recovery:text": {
+      "count": 265,
+      "p50": 0.084,
+      "p95": 0.158,
+      "p99": 0.337
+    },
+    "2_steady:pdf": {
+      "count": 59,
+      "p50": 182.457,
+      "p95": 249.432,
+      "p99": 408.786
+    },
+    "2_steady:text": {
+      "count": 541,
+      "p50": 0.084,
+      "p95": 0.145,
+      "p99": 0.291
+    },
+    "2_worker_pause:pdf": {
+      "count": 110,
+      "p50": 203.727,
+      "p95": 535.917,
+      "p99": 557.717
+    },
+    "2_worker_pause:text": {
+      "count": 149,
+      "p50": 0.084,
+      "p95": 0.126,
+      "p99": 0.564
+    },
+    "3_burst:pdf": {
+      "count": 85,
+      "p50": 247.209,
+      "p95": 407.157,
+      "p99": 578.117
+    },
+    "3_burst:text": {
+      "count": 684,
+      "p50": 0.082,
+      "p95": 0.169,
+      "p99": 0.724
+    },
+    "3_ramp:pdf": {
+      "count": 328,
+      "p50": 230.439,
+      "p95": 415.553,
+      "p99": 551.564
+    },
+    "3_ramp:text": {
+      "count": 1172,
+      "p50": 0.083,
+      "p95": 0.19,
+      "p99": 0.561
+    },
+    "3_steady:pdf": {
+      "count": 62,
+      "p50": 193.331,
+      "p95": 283.399,
+      "p99": 363.186
+    },
+    "3_steady:text": {
+      "count": 538,
+      "p50": 0.085,
+      "p95": 0.154,
+      "p99": 0.3
+    }
+  },
+  "scope": "Exact text/PDF fixture association by idempotency key and SHA-256 of persisted bytes. Extraction wall time includes parsing/subprocess startup and excludes submission, queueing and client polling."
+}

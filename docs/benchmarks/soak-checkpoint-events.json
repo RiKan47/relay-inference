@@ -1,0 +1,11 @@
+{
+  "termination_reason": "user_requested_stop",
+  "finalization": "Ledger compared with SQL after terminating observer; scheduled duration not completed.",
+  "cursor": 64195,
+  "observed_events": 64133,
+  "persisted_events_through_cursor": 64133,
+  "missing_events": 0,
+  "unexpected_events": 0,
+  "latest_state_mismatches": 0,
+  "scope": "All owner tenant events through the last flushed cursor, including pilot jobs. Later events excluded."
+}
