@@ -324,3 +324,88 @@ func TestLeaseUsesDatabaseClockAndDeadline(t *testing.T) {
 		t.Fatal("lease exceeds deadline")
 	}
 }
+
+func TestCancelVersusFinishHasOneTerminalWinner(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	submit(t, s, "race")
+	j := claim(t, s, "w")
+	start := make(chan struct{})
+	done := make(chan error, 2)
+	go func() { <-start; done <- s.Cancel(ctx, "a", j.ID) }()
+	go func() { <-start; done <- s.Finish(ctx, j.ID, *j.Token, json.RawMessage(`{"label":"billing"}`), "") }()
+	close(start)
+	for i := 0; i < 2; i++ {
+		if e := <-done; e != nil && !errors.Is(e, ErrStale) {
+			t.Fatal(e)
+		}
+	}
+	final, e := s.Get(ctx, "a", j.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if final.State != "cancelled" && final.State != "succeeded" {
+		t.Fatal(final.State)
+	}
+	events, e := s.Events(ctx, "a", 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	terminal := 0
+	for _, x := range events {
+		if x.State == "cancelled" || x.State == "succeeded" {
+			terminal++
+		}
+	}
+	if terminal != 1 {
+		t.Fatalf("terminal events=%d", terminal)
+	}
+	var unfinished int
+	_ = s.Pool.QueryRow(ctx, "SELECT count(*) FROM attempts WHERE finished_at IS NULL").Scan(&unfinished)
+	if unfinished != 0 {
+		t.Fatal("attempt left unfinished")
+	}
+}
+
+func TestConcurrentEventCommitOrderDoesNotSkipCursor(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	one := submit(t, s, "one")
+	two := submit(t, s, "two")
+	tx, e := s.Pool.Begin(ctx)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer tx.Rollback(ctx)
+	if _, e = tx.Exec(ctx, "UPDATE jobs SET state='cancelled' WHERE id=$1", one.ID); e != nil {
+		t.Fatal(e)
+	}
+	done := make(chan error, 1)
+	go func() { done <- s.Cancel(ctx, "a", two.ID) }()
+	select {
+	case e := <-done:
+		t.Fatalf("later event committed before earlier writer: %v", e)
+	case <-time.After(50 * time.Millisecond):
+	}
+	visible, e := s.Events(ctx, "a", 0)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(visible) != 2 {
+		t.Fatalf("uncommitted event visible: %v", visible)
+	}
+	cursor := visible[len(visible)-1].ID
+	if e = tx.Commit(ctx); e != nil {
+		t.Fatal(e)
+	}
+	if e = <-done; e != nil {
+		t.Fatal(e)
+	}
+	after, e := s.Events(ctx, "a", cursor)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if len(after) != 2 || after[0].JobID != one.ID || after[1].JobID != two.ID {
+		t.Fatalf("cursor lost/ reordered transition: %+v", after)
+	}
+}
