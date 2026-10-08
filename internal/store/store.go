@@ -260,15 +260,24 @@ func (s *Store) Finish(ctx context.Context, id, token string, result json.RawMes
 	return tx.Commit(ctx)
 }
 func (s *Store) Cancel(ctx context.Context, tenant, id string) error {
-	tag, e := s.Pool.Exec(ctx, "UPDATE jobs SET state='cancelled',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp() WHERE tenant_id=$1 AND id=$2 AND state IN ('queued','running')", tenant, id)
+	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
 		return e
 	}
-	if tag.RowsAffected() == 0 {
+	defer tx.Rollback(ctx)
+	var generation int
+	e = tx.QueryRow(ctx, "UPDATE jobs SET state='cancelled',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp() WHERE tenant_id=$1 AND id=$2 AND state IN ('queued','running') RETURNING attempt", tenant, id).Scan(&generation)
+	if errors.Is(e, pgx.ErrNoRows) {
 		_, e = s.Get(ctx, tenant, id)
 		return e
 	}
-	return nil
+	if e != nil {
+		return e
+	}
+	if _, e = tx.Exec(ctx, "UPDATE attempts SET finished_at=clock_timestamp(),outcome='cancelled' WHERE job_id=$1 AND generation=$2 AND finished_at IS NULL", id, generation); e != nil {
+		return e
+	}
+	return tx.Commit(ctx)
 }
 func (s *Store) Sweep(ctx context.Context) error {
 	tx, e := s.Pool.Begin(ctx)
@@ -352,3 +361,18 @@ func (s *Store) Counts(ctx context.Context) (map[string]int, error) {
 }
 func (s *Store) Close()      { s.Pool.Close() }
 func (j Job) String() string { return fmt.Sprintf("%s/%s attempt=%d", j.ID, j.State, j.Attempt) }
+
+// LeaseInput is worker-only. A second fence check still occurs at publication.
+func (s *Store) LeaseInput(ctx context.Context, id, token string) (Input, error) {
+	var raw []byte
+	e := s.Pool.QueryRow(ctx, "SELECT input FROM jobs WHERE id=$1 AND lease_token=$2 AND state='running' AND lease_until>clock_timestamp() AND deadline>clock_timestamp()", id, token).Scan(&raw)
+	if errors.Is(e, pgx.ErrNoRows) {
+		return Input{}, ErrStale
+	}
+	if e != nil {
+		return Input{}, e
+	}
+	var in Input
+	e = json.Unmarshal(raw, &in)
+	return in, e
+}
