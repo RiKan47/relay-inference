@@ -82,3 +82,14 @@ After the run, review the report and logs before merging any correction. Stop th
 test stack with `scripts/deploy.py down` using the same environment/project/profiles;
 it retains data volumes. Do not use volume deletion as benchmark cleanup on an
 existing deployment.
+
+## Check a resumable event reader
+
+Run `scripts/event_audit.py` alongside the soak with the same `--env-file`,
+`--project`, `--release`, optional `--sudo`, a `--seconds` duration and a separate
+new `--output` directory. It retains its cursor across unsuccessful requests,
+validates ascending batches, and compares every observed event through the saved
+cursor against SQL at the end. Sequence gaps are allowed: rolled-back transactions
+and other tenants can consume IDs. This comparison includes earlier jobs in the
+tenant and excludes commits after the final cursor. Keep PostgreSQL available for
+the final audit and stop the stack only after both drivers have finished.
