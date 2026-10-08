@@ -87,6 +87,12 @@ sampled container resources and queue/disk observations. Fault grouping includes
 the entire planned fault phase; it is not the exact outage interval. Resource
 maxima are sampled values, and replica samples are pooled by service.
 
+For a resource/queue chart, install the optional
+`scripts/requirements-analysis.txt` in a virtual environment and run
+`python scripts/plot_soak.py --run artifacts/soak-three-hours --output artifacts/soak.png`.
+The chart preserves replicas and missing samples, uses a logarithmic memory scale,
+and marks planned fault starts. Host disk includes other workspace activity.
+
 After the run, review the report and logs before merging any correction. Stop the
 test stack with `scripts/deploy.py down` using the same environment/project/profiles;
 it retains data volumes. Do not use volume deletion as benchmark cleanup on an
