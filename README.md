@@ -1,8 +1,17 @@
 # Relay Inference
 
-A durable, multi-worker platform for asynchronous document inference. Submit a classification job, track its progress, and retrieve a versioned result even if a worker dies halfway through execution.
+A durable document-processing inbox. Upload an invoice, inspect extracted fields and source evidence, correct validation issues, and export an approved record—even when a worker fails during processing.
 
 The control plane is written in Go. Python workers run local models. PostgreSQL owns job state, leases, and committed results. Docker Compose provides the local deployment.
+
+## Invoice inbox
+
+```bash
+docker compose up -d --build --wait
+python3 scripts/invoice_demo.py
+```
+
+Open **http://localhost:8088/invoices** and connect with the local demo token `relay-demo-local-token`. Try the synthetic PDF and incorrect-total examples in `examples/invoices/`. The [workflow walkthrough](docs/invoice-workflow.md) explains what happens and the storage/review decisions. The first invoice extractor is a versioned rules baseline; local model classification remains available separately.
 
 ## Development
 

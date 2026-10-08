@@ -26,6 +26,13 @@ type API struct {
 func (a *API) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", consoleHandler)
+	mux.HandleFunc("GET /invoices", invoiceConsoleHandler)
+	mux.HandleFunc("POST /v1/documents", a.submitDocument)
+	mux.HandleFunc("GET /v1/documents", a.listDocuments)
+	mux.HandleFunc("GET /v1/documents/{id}", a.getDocument)
+	mux.HandleFunc("GET /v1/documents/{id}/reviews", a.documentReviews)
+	mux.HandleFunc("POST /v1/documents/{id}/review", a.reviewDocument)
+	mux.HandleFunc("GET /v1/documents/{id}/export", a.exportDocument)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { write(w, 200, map[string]string{"status": "alive"}) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		if e := a.Store.Pool.Ping(r.Context()); e != nil {
@@ -115,6 +122,9 @@ func (a *API) err(w http.ResponseWriter, e error) {
 	write(w, status, map[string]string{"error": msg})
 }
 func validate(in *store.Input) error {
+	if in.Document != nil {
+		return errors.New("submit documents through /v1/documents")
+	}
 	if len(strings.TrimSpace(in.Text)) == 0 || len(in.Text) > 32000 {
 		return errors.New("text must contain 1 to 32000 bytes")
 	}
@@ -255,7 +265,7 @@ func (a *API) claim(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &in) {
 		return
 	}
-	if len(in.WorkerID) < 1 || len(in.WorkerID) > 128 || (in.Model != "minilm" && in.Model != "deterministic") {
+	if len(in.WorkerID) < 1 || len(in.WorkerID) > 128 || (in.Model != "minilm" && in.Model != "deterministic" && in.Model != "invoice-rules-v1") {
 		write(w, 400, map[string]string{"error": "invalid worker_id or model"})
 		return
 	}
@@ -312,7 +322,7 @@ func (a *API) finish(w http.ResponseWriter, r *http.Request) {
 			a.err(w, e)
 			return
 		}
-		if e := validateResult(in.Result, request); e != nil {
+		if e := validateJobResult(in.Result, request); e != nil {
 			write(w, 400, map[string]string{"error": e.Error()})
 			return
 		}
