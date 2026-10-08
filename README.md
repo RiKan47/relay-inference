@@ -41,3 +41,7 @@ python3 scripts/demo.py --model minilm
 ```
 
 The default workers use a deterministic fixture engine. Actual model execution is opt-in because its first setup downloads CPU PyTorch and a pinned checkpoint. See [worker behavior](worker/README.md).
+
+Open `http://localhost:8088` for the job console. Use the local demo tenant token from `.env.example`, submit a document, and inspect the selected category, model revision and execution attempts. The console stores no token in browser storage.
+
+[Batch evaluation](docs/evaluation.md) runs a labeled fixture through the same durable API and records quality separately from job success.
