@@ -18,29 +18,32 @@ def memory_mib(text):
 
 def summarize(directory):
     report = json.loads((directory / 'report.json').read_text())
-    plans = {p['phase']: p for p in report['phase_plan']}
+    plans = {p['phase']: p for p in report.get('phase_plan', [])}
     start = datetime.fromisoformat(report['started_utc']).timestamp()
     starts, resources = {}, []
     for line in (directory / 'events.ndjson').read_text().splitlines():
         event = json.loads(line)
         if event['event'] == 'phase_start':
             starts[event['phase']] = datetime.fromisoformat(event['utc']).timestamp()
+            plans.setdefault(event['phase'], event)
         elif event['event'] == 'resources':
             resources.append(event)
     ends = list(starts.values())[1:] + [start + report['elapsed_seconds']]
     durations = {phase: max(0, end - began) for (phase, began), end in zip(starts.items(), ends)}
     phases, availability = [], defaultdict(lambda: {'successful': 0, 'attempted': 0})
+    injected = {fault['phase']: fault['kind'] for fault in report['faults']}
     for name, phase in report['phases'].items():
         counts = phase['counts']
         seconds = durations.get(name)
         plan = plans.get(name, {})
-        group = 'fault_phase' if plan.get('planned_fault') else 'other'
+        fault = plan.get('planned_fault') or injected.get(name)
+        group = 'fault_phase' if fault else 'other'
         for operation, sample in phase['availability'].items():
             aggregate = availability[group + ':' + operation]
             aggregate['successful'] += sample['successful']
             aggregate['attempted'] += sample['attempted']
         phases.append({'phase': name, 'seconds_including_final_drain': round(seconds, 3) if seconds else None,
-                       'worker_count': plan.get('worker_count'), 'planned_fault': plan.get('planned_fault'),
+                       'worker_count': plan.get('worker_count'), 'planned_fault': fault,
                        'offered': counts.get('offered', 0), 'accepted': counts.get('accepted', 0),
                        'valid_completed': counts.get('valid_completed', 0),
                        'admission_rejected': counts.get('admission_rejected', 0),
