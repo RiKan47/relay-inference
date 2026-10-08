@@ -35,14 +35,16 @@ def run(args):
     # Inspect only selected non-secret container properties.
     ids = execute(['ps', '-q']).decode().split()
     docker = (['sudo', '-n'] if args.sudo else []) + ['docker']
-    inspection = subprocess.check_output(docker + ['inspect', '--format', '{{.Name}} {{.HostConfig.ReadonlyRootfs}} {{json .NetworkSettings.Ports}}', *ids], text=True)
+    inspection = subprocess.check_output(docker + ['inspect', '--format', '{{.Name}} {{.HostConfig.ReadonlyRootfs}} {{.Config.Image}} {{json .NetworkSettings.Ports}}', *ids], text=True)
     for line in inspection.splitlines():
         if '-postgres-' in line:
             assert 'HostPort' not in line, 'Database published a host port'
         if '-api-' in line:
             assert ' true ' in line and '127.0.0.1' in line, 'API must be readonly and loopback-bound'
+            assert ':' + args.release + ' ' in line, 'Running API differs from the requested release'
         if '-invoice-worker-' in line:
             assert ' true ' in line, 'Worker must be readonly'
+            assert ':' + args.release + ' ' in line, 'Running worker differs from the requested release'
     checks = []
     for filename in ('valid.txt', 'valid.pdf'):
         key = uuid.uuid4().hex
@@ -100,7 +102,10 @@ def run(args):
     finally:
         if created:
             execute(prefix + ['dropdb', '-U', 'relay', database])
-    report = {'passed': True, 'release': args.release, 'checks': ['private ports', 'readonly API/worker', 'text and PDF review/export', 'invalid authentication', 'service restart', 'idempotent replay', 'full application-table restore'],
+    report = {'passed': True, 'release': args.release,
+              'script_source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+              'dirty_worktree': bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()),
+              'checks': ['private ports', 'readonly API/worker', 'running release identity', 'text and PDF review/export', 'invalid authentication', 'service restart', 'idempotent replay', 'full application-table restore'],
               'restore_manifest_sha256': hashlib.sha256(original).hexdigest(), 'backup_bytes': len(dump),
               'scope': 'Isolated single-host Compose stack; no domain/TLS certificate issuance or host-loss HA tested'}
     (ROOT / 'artifacts').mkdir(exist_ok=True)
