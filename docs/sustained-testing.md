@@ -81,6 +81,12 @@ ceiling. Fault-injection phases must be separated from ordinary availability whe
 interpreting the report. These synthetic labeled invoices do not measure arbitrary
 invoice extraction quality, OCR, model accuracy, multi-host failover or host-loss HA.
 
+`python3 scripts/summarize_soak.py --run artifacts/soak-three-hours` emits a compact
+JSON summary with per-phase counts/latencies, fault-phase versus other availability,
+sampled container resources and queue/disk observations. Fault grouping includes
+the entire planned fault phase; it is not the exact outage interval. Resource
+maxima are sampled values, and replica samples are pooled by service.
+
 After the run, review the report and logs before merging any correction. Stop the
 test stack with `scripts/deploy.py down` using the same environment/project/profiles;
 it retains data volumes. Do not use volume deletion as benchmark cleanup on an
