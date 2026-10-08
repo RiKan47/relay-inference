@@ -33,3 +33,24 @@ jobs:
           python-version: '3.12'
       - run: pip install -r worker/requirements-invoice.txt
       - run: python -m unittest discover -s worker -v
+  product-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r integrations/mcp/requirements.txt
+      - run: docker compose up -d --build --wait
+      - run: python scripts/invoice_demo.py
+      - run: python integrations/mcp/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: invoice-demo
+          path: artifacts/invoice-demo.json
+          if-no-files-found: ignore
+      - run: docker compose logs --no-color --tail 100
+        if: failure()
+      - run: docker compose down -v
+        if: always()

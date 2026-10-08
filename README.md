@@ -13,6 +13,8 @@ python3 scripts/invoice_demo.py
 
 Open **http://localhost:8088/invoices** and connect with the local demo token `relay-demo-local-token`. Try the synthetic PDF and incorrect-total examples in `examples/invoices/`. The [workflow walkthrough](docs/invoice-workflow.md) explains what happens and the storage/review decisions. The first invoice extractor is a versioned rules baseline; local model classification remains available separately.
 
+An [MCP adapter](integrations/mcp/README.md) lets assistants submit and inspect documents through the same tenant-scoped API.
+
 ## Development
 
 The implementation is being built in reviewable phases. See [the roadmap](docs/roadmap.md) for acceptance criteria and [architecture decisions](docs/decisions/001-durable-jobs.md) for the initial design.
