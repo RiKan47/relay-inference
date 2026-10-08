@@ -40,6 +40,7 @@ def main():
     docker = (['sudo', '-n'] if args.sudo else []) + ['docker']
     image = subprocess.check_output(docker + ['inspect', '--format', '{{.Config.Image}}', identifiers[0]], text=True).strip()
     assert image.endswith(':' + args.release), 'Model worker differs from the reported release'
+    restart_before = int(subprocess.check_output(docker + ['inspect', '--format', '{{.RestartCount}}', identifiers[0]], text=True))
     status, doc = client.call('POST', '/v1/documents', body('valid.txt'), uuid.uuid4().hex)
     assert status == 202, doc
     doc = wait_document(client, doc['id'])
@@ -62,7 +63,24 @@ def main():
     started = time.monotonic()
     killed_utc = datetime.now(timezone.utc).isoformat()
     try:
-        subprocess.run(docker + ['kill', '--signal', 'KILL', identifiers[0]], check=True, capture_output=True, timeout=10)
+        # Docker kill is a manual container stop and suppresses restart policy.
+        # Kill the application process from inside instead; docker-init exits and
+        # the daemon observes an unexpected process failure.
+        crash = """from pathlib import Path
+import os, signal
+matches = []
+for p in Path('/proc').iterdir():
+    if not p.name.isdigit():
+        continue
+    try:
+        if p.joinpath('cmdline').read_bytes().split(bytes([0]))[:2] == [b'python', b'run.py']:
+            matches.append(int(p.name))
+    except OSError:
+        pass
+assert len(matches) == 1, matches
+os.kill(matches[0], signal.SIGKILL)
+"""
+        subprocess.run(docker + ['exec', identifiers[0], 'python', '-c', crash], check=True, capture_output=True, timeout=10)
         while time.monotonic() < deadline:
             status, current = client.call('GET', '/v1/jobs/' + job['id'])
             assert status == 200, current
@@ -71,6 +89,8 @@ def main():
             assert current['state'] not in ('failed', 'cancelled'), current
             time.sleep(.5)
         assert current['state'] == 'succeeded' and current['attempt'] > first_attempt, current
+        restart_after = int(subprocess.check_output(docker + ['inspect', '--format', '{{.RestartCount}}', identifiers[0]], text=True))
+        assert restart_after > restart_before, 'Automatic container restart was not observed'
         status, replay = client.call('POST', path + '/decisions', {'model': 'laya-typed-v1'}, key)
         assert status == 200 and replay['id'] == job['id'], replay
         status, final = client.call('GET', path)
@@ -83,8 +103,10 @@ def main():
                   'running_release': args.release, 'killed_utc': killed_utc,
                   'completion_after_kill_seconds': round(time.monotonic() - started, 3),
                   'first_attempt': first_attempt, 'final_attempt': current['attempt'], 'attempt_outcomes': attempts,
+                  'restart_count_before': restart_before, 'restart_count_after': restart_after,
                   'inference_latency_ms': current['result']['latency_ms'],
-                  'checks': ['actual CPU model SIGKILL', 'expired lease retry', 'same-key replay', 'approved record and immutable extraction unchanged', 'result source provenance'],
+                  'injection': 'SIGKILL application process inside the container; automatic restart policy',
+                  'checks': ['actual CPU model process SIGKILL', 'expired lease retry', 'same-key replay', 'approved record and immutable extraction unchanged', 'result source provenance'],
                   'scope': 'Single-host cached-checkpoint recovery; this does not establish model accuracy, peak throughput or host-loss availability.'}
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + '\n')
