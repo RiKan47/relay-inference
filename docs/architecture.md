@@ -17,6 +17,8 @@ flowchart LR
   Approved --> CSV[CSV export]
 ```
 
+[Open the static diagram](diagrams/architecture-0.svg).
+
 ## One invoice
 
 ```mermaid
@@ -41,6 +43,8 @@ sequenceDiagram
   Client->>API: Export approved CSV
 ```
 
+[Open the static diagram](diagrams/architecture-1.svg).
+
 The decision worker reads the immutable extraction snapshot, not an unsaved form
 or a corrected approval. Its job has a separate deadline, attempt history and
 lease. Its result includes source and extraction fingerprints, policy version
@@ -63,6 +67,8 @@ sequenceDiagram
   New->>DB: Finish with generation-2 token
   DB-->>New: Result committed
 ```
+
+[Open the static diagram](diagrams/architecture-2.svg).
 
 Computation can happen twice. Only a currently leased attempt can publish. A lost
 success response may yield a later 409 even though the first publication
