@@ -366,6 +366,7 @@ class Runner:
                   'finished': finished, 'early_stop': self.early_stop, 'fault_injection_enabled': self.args.faults,
                   'scope': 'Synthetic mixed text/PDF invoices, single shared 2-CPU ARM64 host; raw sampled availability includes injected faults; not a production SLO or real invoice/model accuracy estimate.',
                   'concurrency_limit': self.args.concurrency, 'requested_seconds': self.args.seconds,
+                  'generator_seed': self.args.seed,
                   'database_audit': self.audit, 'phase_plan': self.phase_plan, **snapshot}
         temp = self.output / 'report.tmp'
         temp.write_text(json.dumps(report, indent=2) + '\n')
@@ -498,6 +499,7 @@ def main():
     parser.add_argument('--release', required=True)
     parser.add_argument('--seconds', type=int, default=10800)
     parser.add_argument('--concurrency', type=int, default=64)
+    parser.add_argument('--seed', type=int, help='Optional seed for fixture/review selection; timing and overload still affect the run')
     parser.add_argument('--drain-seconds', type=int, default=150)
     parser.add_argument('--phase-scale', type=float, default=1)
     parser.add_argument('--fault-hold', type=float, default=70)
@@ -509,6 +511,8 @@ def main():
     args = parser.parse_args()
     if not args.project.endswith('-smoke') or args.seconds <= args.drain_seconds or not 1 <= args.concurrency <= 128 or args.phase_scale <= 0 or args.fault_hold < 0:
         parser.error('Use an isolated *-smoke project, bounded concurrency and positive run/phase durations')
+    if args.seed is not None:
+        random.seed(args.seed)
     runner = Runner(args)
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, lambda *_: runner.stop.set())

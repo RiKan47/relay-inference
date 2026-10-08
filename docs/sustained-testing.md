@@ -42,6 +42,10 @@ also go through review/export. `--models` requests an actual local shadow
 decision periodically. `--scaling` alternates one and two invoice workers between
 cycles. The default generator has 64 bounded workflows; generator drops and
 schedule lag are reported separately from API admission rejection.
+PDF and review selection are randomized. `--seed` records an optional selection
+seed; timing, admission and generator drops still affect which jobs run. The
+summary includes actual accepted text/PDF counts rather than treating configured
+shares as observed counts.
 
 `--faults` pauses invoice execution for 70 seconds, restarts the API, and crashes
 PostgreSQL with a 15-second outage. The database restart policy is temporarily

@@ -20,7 +20,7 @@ def summarize(directory):
     report = json.loads((directory / 'report.json').read_text())
     plans = {p['phase']: p for p in report.get('phase_plan', [])}
     start = datetime.fromisoformat(report['started_utc']).timestamp()
-    starts, resources = {}, []
+    starts, resources, accepted_formats = {}, [], defaultdict(lambda: {'text': 0, 'pdf': 0})
     for line in (directory / 'events.ndjson').read_text().splitlines():
         event = json.loads(line)
         if event['event'] == 'phase_start':
@@ -28,6 +28,8 @@ def summarize(directory):
             plans.setdefault(event['phase'], event)
         elif event['event'] == 'resources':
             resources.append(event)
+        elif event['event'] == 'accepted':
+            accepted_formats[event['phase']]['pdf' if event['pdf'] else 'text'] += 1
     ends = list(starts.values())[1:] + [start + report['elapsed_seconds']]
     durations = {phase: max(0, end - began) for (phase, began), end in zip(starts.items(), ends)}
     phases, availability = [], defaultdict(lambda: {'successful': 0, 'attempted': 0})
@@ -45,6 +47,7 @@ def summarize(directory):
         phases.append({'phase': name, 'seconds_including_final_drain': round(seconds, 3) if seconds else None,
                        'worker_count': plan.get('worker_count'), 'planned_fault': fault,
                        'offered': counts.get('offered', 0), 'accepted': counts.get('accepted', 0),
+                       'accepted_formats': accepted_formats.get(name, {'text': 0, 'pdf': 0}),
                        'valid_completed': counts.get('valid_completed', 0),
                        'admission_rejected': counts.get('admission_rejected', 0),
                        'generator_dropped': counts.get('generator_dropped', 0),
