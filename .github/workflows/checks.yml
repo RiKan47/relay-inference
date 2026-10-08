@@ -45,8 +45,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r integrations/mcp/requirements.txt
-      - run: docker compose up -d --build --wait
+      - run: docker compose --profile test-decisions up -d --build --wait
       - run: python scripts/invoice_demo.py
+      - run: python scripts/decision_demo.py
       - run: python integrations/mcp/smoke.py
       - uses: actions/upload-artifact@v4
         if: always()

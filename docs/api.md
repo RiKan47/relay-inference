@@ -14,3 +14,18 @@ Tenant calls use `Authorization: Bearer <tenant-token>`. Worker calls use a sepa
 - `GET /metrics`: authenticated with the worker token. Counters belong to each API process; job gauges reflect the shared database.
 
 The maximum text is 32,000 bytes, with 2–12 distinct labels. Input HTTP bodies are bounded at 128 KiB. The admission limit applies to queued plus running jobs, not the complete retained history. HTTP identity tokens are local-development authentication; deploy behind TLS and a secret-management policy before allowing remote access.
+# Shadow invoice decisions
+
+`POST /v1/documents/{id}/decisions` requires a tenant token, a caller-supplied
+`Idempotency-Key`, and a completed extraction. Body: `{"model":"laya-typed-v1"}`
+or the explicitly non-ML `decision-fixture`. The default is Laya. It returns a
+202 job; an identical replay returns 200. Reusing a key with a different model
+returns 409. Keys are scoped to document and tenant. Each new job occupies one
+unfinished-job admission slot.
+
+`GET /v1/documents/{id}/decisions` lists the latest 100 linked jobs, without
+input snapshots or lease tokens. Unknown/foreign documents return 404. Shadow
+results carry checkpoint, policy, source/extraction SHA-256, queue probabilities,
+support probability, truncation and inference latency. None of these fields
+changes review state. Without a compatible worker, jobs wait and eventually
+expire; requesting a job does not start or download a model.

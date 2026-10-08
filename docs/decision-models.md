@@ -1,6 +1,38 @@
 # Evaluating a typed decision layer
 
-Research snapshot: 2026-10-08. This is a planned experiment, not an implemented model or a measured improvement.
+Research snapshot: 2026-10-08. A pinned local Laya worker is implemented in shadow
+mode. Jev/Clef comparison remains planned; no hosted calls have been made.
+
+## Local diagnostic and rollout decision
+
+The Apache-2.0 [Laya typed-decisions model](https://huggingface.co/convaiinnovations/laya)
+fits this CPU environment. The worker uses SDK 0.3.20, Transformers 5.15.0 and CPU
+PyTorch 2.12.0, with an exact checkpoint revision. An opt-in Compose container has
+one execution slot, one CPU and a 4 GiB memory limit. Source/extraction hashes
+and the policy version travel with the independently leased decision job.
+
+The [24-case diagnostic artifact](benchmarks/decision-diagnostic.json) records
+**37.5% queue accuracy**, queue Brier score **0.6692**, median inference **11.18 s**,
+and peak process RSS **2,913 MiB** on this shared 2-CPU ARM64 host. Other builds
+and tests were active, so timing is a diagnostic, not an isolated performance
+benchmark. The cases are correlated synthetic variations from four vendors,
+not a representative held-out customer dataset. Duplicate-total support labels
+were clarified after the first run: proposed values are present, but conflicting
+totals require specialist review. The artifact preserves that label-review note;
+model outputs and questions were not tuned.
+
+Wrong totals and duplicate totals were repeatedly routed to routine review;
+instruction-like source text also affected routing. The SDK emitted a warning
+about checkpoint temperatures for its 11+ choice bucket; scores are not assumed
+calibrated. Three-way probabilities are renormalized only to remove SDK rounding
+error. **This checkpoint is not promoted to automatic routing.** Human review
+and deterministic date/arithmetic checks remain authoritative.
+
+Run `scripts/evaluate_decisions.py` in the decision environment to reproduce the
+diagnostic. Browser and MCP callers can request and inspect shadow jobs. A model
+failure, deadline or cancellation does not change document approval. Before a
+new model is promoted, obtain domain data, freeze a genuinely held-out split,
+compare simple baselines and review false acceptance of wrong fields.
 
 Recent typed decision models take context plus bounded questions and return choices, scores or yes/no probabilities. [Cloudflare released Clef and Clef-flash on October 1](https://blog.cloudflare.com/clef-decision-models/). [Liquid AI released open-weight d1-3B and the experimental d1-omni-600M on October 7](https://www.liquid.ai/blog/d1-open). These are candidates for triage and extraction checks; provider benchmark results do not establish performance on this application's invoices.
 
@@ -16,7 +48,7 @@ No hosted calls have been made and no provider credentials have been configured 
 
 ## Role in Relay
 
-Extraction proposes a record and evidence. Ordinary code validates required fields, dates and money. A decision worker could independently score whether a proposed field is supported by the document and choose a review queue. The application should record its probabilities, question/policy version, pinned checkpoint, execution attempt and latency. It should initially run in shadow mode: log the recommendation while keeping human approval and existing routing unchanged.
+Extraction proposes a record and evidence. Ordinary code validates required fields, dates and money. The local decision worker independently scores whether a proposed field is supported by the document and choose a review queue. The application records its probabilities, question/policy version, pinned checkpoint, execution attempt and latency. It runs in shadow mode: record the recommendation while keeping human approval and existing routing unchanged.
 
 A bounded decision model does not itself write arbitrary invoice fields. Freeform extraction or OCR still needs its own parser/model. Arithmetic, tenant authorization, idempotency and final review permissions belong to application code.
 

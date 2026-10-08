@@ -27,6 +27,7 @@ type Label struct {
 	Description string `json:"description"`
 }
 type Input struct {
+	Decision        *DecisionInput  `json:"decision,omitempty"`
 	Document        *DocumentSource `json:"document,omitempty"`
 	Text            string          `json:"text"`
 	Labels          []Label         `json:"labels"`
@@ -158,6 +159,16 @@ func (s *Store) Submit(ctx context.Context, tenant, key string, in Input) (Job, 
 		_, e = tx.Exec(ctx, "INSERT INTO documents(job_id,tenant_id,filename,source_hash) VALUES($1,$2,$3,$4)", j.ID, tenant, in.Document.Filename, in.Document.SHA256)
 		if e != nil {
 			return Job{}, false, e
+		}
+	}
+	if in.Decision != nil {
+		tag, err := tx.Exec(ctx, "INSERT INTO document_decisions(document_id,job_id,tenant_id) SELECT job_id,$2,tenant_id FROM documents WHERE job_id=$1 AND tenant_id=$3", in.Decision.DocumentID, j.ID, tenant)
+		e = err
+		if e != nil {
+			return Job{}, false, e
+		}
+		if tag.RowsAffected() != 1 {
+			return Job{}, false, ErrNotFound
 		}
 	}
 	e = tx.Commit(ctx)

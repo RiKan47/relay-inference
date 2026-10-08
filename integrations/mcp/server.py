@@ -70,6 +70,20 @@ def get_document(document_id:str)->dict[str, Any]:
     return request('GET','/v1/documents/'+valid_id(document_id))
 
 
+@mcp.tool()
+def request_invoice_decision(document_id:str,idempotency_key:str,model:str='laya-typed-v1')->dict[str, Any]:
+    """Queue a shadow recommendation over a completed extraction. Requires an enabled worker; never approves or changes review state."""
+    if model not in ('laya-typed-v1','decision-fixture') or not 1<=len(idempotency_key)<=128:
+        raise ToolError('Invalid model or idempotency key')
+    return request('POST','/v1/documents/'+valid_id(document_id)+'/decisions',{'model':model},idempotency_key)
+
+
+@mcp.tool()
+def list_invoice_decisions(document_id:str)->list[dict[str, Any]]:
+    """Read the latest 100 shadow jobs with checkpoint, policy, probabilities and provenance. Scores are not validated accuracy."""
+    return request('GET','/v1/documents/'+valid_id(document_id)+'/decisions')
+
+
 @mcp.resource('relay://documents/{document_id}')
 def document_resource(document_id:str)->str:
     """Tenant-scoped document record, including evidence and current review status."""

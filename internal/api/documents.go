@@ -211,6 +211,9 @@ type invoiceExtraction struct {
 }
 
 func validateJobResult(raw json.RawMessage, in store.Input) error {
+	if in.Decision != nil {
+		return validateDecisionResult(raw, in)
+	}
 	if in.Document == nil {
 		return validateResult(raw, in)
 	}

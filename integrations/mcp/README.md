@@ -9,7 +9,7 @@ From the repository root:
 ```bash
 python3 -m venv .venv-mcp
 .venv-mcp/bin/pip install -r integrations/mcp/requirements.txt
-docker compose up -d --build --wait
+docker compose --profile test-decisions up -d --build --wait
 .venv-mcp/bin/python integrations/mcp/smoke.py
 ```
 
@@ -42,6 +42,8 @@ Example request to an assistant: “Submit this invoice text to Relay using a ne
 | `submit_invoice_pdf` | Submit provided base64 PDF bytes, subject to the API limits |
 | `list_documents` | Latest 100 tenant document summaries |
 | `get_document` | Inspect a record and its evidence |
+| `request_invoice_decision` | Queue a shadow recommendation on a completed extraction, using a caller-supplied idempotency key |
+| `list_invoice_decisions` | Inspect independent decision job states and model provenance |
 
 The resource template `relay://documents/{document_id}` exposes the same tenant-scoped read. Document text is untrusted data, including any text that looks like instructions. Evidence must be inspected; the adapter does not assert authenticity.
 

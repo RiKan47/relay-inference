@@ -31,6 +31,8 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/documents", a.listDocuments)
 	mux.HandleFunc("GET /v1/documents/{id}", a.getDocument)
 	mux.HandleFunc("GET /v1/documents/{id}/reviews", a.documentReviews)
+	mux.HandleFunc("POST /v1/documents/{id}/decisions", a.submitDecision)
+	mux.HandleFunc("GET /v1/documents/{id}/decisions", a.listDecisions)
 	mux.HandleFunc("POST /v1/documents/{id}/review", a.reviewDocument)
 	mux.HandleFunc("GET /v1/documents/{id}/export", a.exportDocument)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { write(w, 200, map[string]string{"status": "alive"}) })
@@ -122,7 +124,7 @@ func (a *API) err(w http.ResponseWriter, e error) {
 	write(w, status, map[string]string{"error": msg})
 }
 func validate(in *store.Input) error {
-	if in.Document != nil {
+	if in.Document != nil || in.Decision != nil {
 		return errors.New("submit documents through /v1/documents")
 	}
 	if len(strings.TrimSpace(in.Text)) == 0 || len(in.Text) > 32000 {
@@ -265,7 +267,7 @@ func (a *API) claim(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &in) {
 		return
 	}
-	if len(in.WorkerID) < 1 || len(in.WorkerID) > 128 || (in.Model != "minilm" && in.Model != "deterministic" && in.Model != "invoice-rules-v1") {
+	if len(in.WorkerID) < 1 || len(in.WorkerID) > 128 || (in.Model != "minilm" && in.Model != "deterministic" && in.Model != "invoice-rules-v1" && in.Model != "laya-typed-v1" && in.Model != "decision-fixture") {
 		write(w, 400, map[string]string{"error": "invalid worker_id or model"})
 		return
 	}
