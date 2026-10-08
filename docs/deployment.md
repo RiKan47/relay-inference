@@ -115,6 +115,14 @@ authentication, restart persistence, same-key replay and full-table restore.
 It writes a credential-free report in `artifacts/deployment-smoke.json`.
 CI runs this drill as well as the development-stack invoice/decision/MCP smoke tests.
 
+The [2026-10-08 local check](benchmarks/deployment-check.json) passed against
+release `9288790ca37f` with verification script commit `099656a`. It restored a
+21,741-byte logical dump with an identical full application-table manifest.
+A fresh optional model cache and actual shadow decision also passed. The worker
+readiness network drill passed disconnected/unhealthy and reconnected/healthy.
+These are local checks; public certificate issuance and host-loss recovery are
+outside their scope.
+
 This is a single-host deployment. Monitor disk growth, failed/queued jobs and
 resource limits; completed sources and audits are retained. Host-loss recovery
 requires off-host backups. Multi-user identity, database HA, retention and a

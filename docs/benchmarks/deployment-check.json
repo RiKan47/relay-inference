@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "release": "9288790ca37f",
+  "script_source_commit": "099656a07c7cc1cf33ce78e1742ce20074ba0f44",
+  "dirty_worktree": false,
+  "checks": [
+    "private ports",
+    "readonly API/worker",
+    "running release identity",
+    "text and PDF review/export",
+    "invalid authentication",
+    "service restart",
+    "idempotent replay",
+    "full application-table restore"
+  ],
+  "restore_manifest_sha256": "7c124a7c749770510c60c6b8e1f2f5f08e207fc0b23af78cdaa7fd91810015bb",
+  "backup_bytes": 21741,
+  "scope": "Isolated single-host Compose stack; no domain/TLS certificate issuance or host-loss HA tested"
+}
