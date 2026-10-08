@@ -56,3 +56,9 @@ The default workers use a deterministic fixture engine. Actual model execution i
 Open `http://localhost:8088` for the job console. Use the local demo tenant token from `.env.example`, submit a document, and inspect the selected category, model revision and execution attempts. The console stores no token in browser storage.
 
 [Batch evaluation](docs/evaluation.md) runs a labeled fixture through the same durable API and records quality separately from job success.
+
+## Operations and verification
+
+The [operations guide](docs/operations.md) covers health, queues, scaling, backup restoration and repeatable k6 runs. The [invoice baseline](docs/benchmarks/invoice-baseline.md) records the measured workload and its limits. Worker partitions and service crashes are covered by [failure drills](docs/failure-drills.md); Go race tests cover competing claims, publication and reviews.
+
+A [typed decision-model experiment](docs/decision-models.md) describes a future triage/evidence-checking layer, with shadow evaluation before any routing change.

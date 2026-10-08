@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-08",
+  "source_commit": "b62bec448ad0b6831e23c64541d99b5e66c107f5",
+  "dirty_worktree": true,
+  "load_script_sha256": "50d7048303950393c9615e1d1ae8dfeae7580db6b34362d9dcf3427b901773cd",
+  "scope": "Two-CPU ARM64 VM; local Docker Compose, one invoice worker with two slots; fixed synthetic text and rules-v1; not a capacity ceiling.",
+  "configured_rate_per_second": 5,
+  "configured_duration_seconds": 30,
+  "documents": 151,
+  "http_requests": 997,
+  "http_failure_rate": 0,
+  "replay_passes": 151,
+  "valid_record_passes": 151,
+  "dropped_iterations": 0,
+  "time_to_review_p95_ms": 716,
+  "http_duration_p95_ms": 3.7655359999999996,
+  "backup_restore": {
+    "passed": true,
+    "restored_documents": 165,
+    "manifest_sha256": "4d3524894516e3d6aad66de6a8037d8a4361a98f0c38cc449726aed83ee94955",
+    "backup_bytes": 65038,
+    "scope": "Idle local Compose database; logical backup into disposable database; not host-loss HA."
+  }
+}
