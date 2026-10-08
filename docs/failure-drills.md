@@ -23,3 +23,9 @@ It disconnects only the development decision-fixture container, waits for its
 API-contact marker to expire and health to become unhealthy, restores its network
 aliases in a `finally` block, then requires healthy status again. It does not
 test model accuracy or replace the stale-publication partition drill above.
+
+An isolated deployment can also exercise a crash of the actual CPU model process
+with `scripts/decision_fault.py`. Its [measured recovery](benchmarks/decision-recovery.md)
+checks automatic container restart, lease retry and unchanged human approval.
+The [sustained-testing guide](sustained-testing.md) documents its arguments and
+the longer mixed-load recovery scenarios.
